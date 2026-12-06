@@ -1,0 +1,46 @@
+<!doctype html><html lang="es-MX"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pino orbital · Configuración electrónica</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#101e1a;color:#f2efdb;font:16px/1.5 "DM Sans",system-ui,sans-serif}main{max-width:960px;margin:auto;padding:32px 18px}header{border-bottom:1px solid #486054;padding-bottom:20px}h1{font:normal clamp(42px,7vw,76px)/1 Georgia,serif;margin:0}header p{margin:10px 0 0;color:#bbcdc0}.layout{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:24px}.tree{position:relative;isolation:isolate;text-align:center;padding:25px 0 0}.tree:before{content:"";position:absolute;inset:56px 0 18px;background:linear-gradient(150deg,#437a58,#214734 65%,#193e2c);clip-path:polygon(50% 0,69% 29%,63% 28%,85% 61%,77% 58%,100% 98%,0 98%,23% 58%,15% 61%,37% 28%,31% 29%);z-index:-1}.star{font-size:36px;color:#f7ce71}.row{height:47px;display:flex;justify-content:center;gap:8px}button{font:inherit;color:inherit;cursor:pointer}.orb{align-self:center;background:#162c23;border:1px solid #74937e;border-radius:50%;width:38px;height:38px;font-family:monospace}.filled{background:#55745b}.orb[aria-pressed=true]{background:#f3cf80;color:#1a271e;border-color:#ffecad;box-shadow:0 0 18px #f3cf8044}.trunk{margin:auto;background:#896846;width:32px;height:23px}article{background:#192b23;border:1px solid #425c4d;padding:24px;border-radius:16px}small{color:#cdd6bf}h2{font:normal 52px Georgia;margin:6px 0}.config{overflow-wrap:anywhere;min-height:3em;font-family:monospace;color:#f4d68d}.controls{display:flex;justify-content:space-between;gap:10px}.controls button{background:transparent;border:1px solid #748d79;border-radius:8px;padding:8px 12px}button:disabled{opacity:.35;cursor:default}button:focus-visible{outline:3px solid white;outline-offset:3px}@media(max-width:680px){.layout{grid-template-columns:1fr}.tree{max-width:420px;width:100%;margin:auto}}
+</style><main><header><h1>Pino orbital</h1><p>Toca un subnivel del árbol o recorre el orden de llenado con las flechas.</p></header><div class="layout"><section class="tree" aria-label="Árbol de subniveles"><div class="star" aria-hidden="true">✦</div><div id="branches"></div><div class="trunk"></div></section><article><div aria-live="polite"><small id="step"></small><h2 id="label"></h2><p id="detail"></p><small>Configuración acumulada · modelo de Aufbau</small><p class="config" id="config"></p></div><div class="controls"><button id="prev">← Anterior</button><button id="next">Siguiente →</button></div></article></div></main>
+<script>
+const order='1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p 6s 4f 5d 6p 7s 5f 6d 7p'.split(' ');
+const capacities={s:2,p:6,d:10,f:14};
+const get=id=>document.getElementById(id);
+const buttons=new Map();
+for(let level=1;level<=7;level++){
+ const row=document.createElement('div');
+ row.className='row';
+ for(const name of order.filter(name=>Number(name[0])===level)){
+  const button=document.createElement('button');
+  button.textContent=name;
+  button.className='orb';
+  button.onclick=()=>select(order.indexOf(name));
+  buttons.set(name,button);
+  row.append(button);
+ }
+ get('branches').append(row);
+}
+let current=0;
+function select(index){
+ current=index;
+ const name=order[index], capacity=capacities[name[1]];
+ get('step').textContent='Paso '+(index+1)+' de '+order.length;
+ get('label').textContent=name;
+ get('detail').textContent='Nivel '+name[0]+' · '+capacity/2+(capacity===2?' orbital':' orbitales')+' · hasta '+capacity+' electrones.';
+ get('config').replaceChildren();
+ for(const item of order.slice(0,index+1)){
+  const power=document.createElement('sup');
+  power.textContent=capacities[item[1]];
+  get('config').append(item,power,' ');
+ }
+ for(const [item,button] of buttons){
+  button.setAttribute('aria-pressed',String(item===name));
+  button.classList.toggle('filled',order.indexOf(item)<index);
+ }
+ get('prev').disabled=index===0;
+ get('next').disabled=index===order.length-1;
+}
+get('prev').onclick=()=>select(current-1);
+get('next').onclick=()=>select(current+1);
+select(0);
+</script></html>
